@@ -7,7 +7,7 @@ import { disposeTree } from '../core/kit.js';
 const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
 
 export class Thing { // anything with a place in the world
-  constructor(g, mesh, { name = '', r = 10, hp = 0, pos } = {}) { this.g = g; this.mesh = mesh; this.name = name; this.r = r; this.hp = this.hpMax = hp; this.vel = new THREE.Vector3(); if (pos) mesh.position.copy(pos); this.pos = mesh.position; this.dead = false; this.flash = 0; this.rel = new THREE.Vector3(); this.scanned = false; this.t = rand(50); g.world.scene.add(mesh); g.things.push(this); }
+  constructor(g, mesh, { name = '', r = 10, hp = 0, pos } = {}) { this.g = g; this.mesh = mesh; this.name = name; this.r = r; this.hp = this.hpMax = hp; this.vel = new THREE.Vector3(); if (pos) mesh.position.copy(pos); this.pos = mesh.position; this.dead = false; this.flash = 0; this.rel = new THREE.Vector3(); this.scanned = false; this.t = rand(50); g.world.scene.add(mesh); g.things.push(this); g.ship.toLocal(this.pos, this.rel); this.dist = this.rel.length(); /* true from birth: scripts may look before the first update */ }
   update(dt) { this.t += dt; this.g.ship.toLocal(this.pos, this.rel); this.dist = this.rel.length(); }
   hit(dmg, opts) { if (this.dead || !this.hpMax) return; this.hp -= dmg; this.flash = 1; this.onHit?.(dmg, opts); if (this.hp <= 0) this.kill(opts); }
   kill(o) { if (this.dead) return; this.dead = true; this.onDeath?.(o); this.remove(); }
